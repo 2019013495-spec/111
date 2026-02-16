@@ -1,0 +1,7 @@
+{
+  "name": "BusFlow - 大巴车辆记账助手",
+  "description": "一个专业的大巴公司车辆财务管理工具，支持车辆信息管理、每日油费/ETC统计、维修车检记录以及自动化的月度营收分析。",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
