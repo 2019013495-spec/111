@@ -1,8 +1,7 @@
 
-import React, { useMemo, useState, useEffect } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Cell, PieChart, Pie } from 'recharts';
+import React, { useMemo } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { Vehicle, ExpenseRecord, RevenueRecord } from '../types';
-import { getFinancialAdvice } from '../geminiService';
 
 interface DashboardProps {
   vehicles: Vehicle[];
@@ -11,8 +10,6 @@ interface DashboardProps {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ vehicles, expenses, revenues }) => {
-  const [aiAdvice, setAiAdvice] = useState<string>('正在分析数据并获取 AI 建议...');
-
   const stats = useMemo(() => {
     const currentMonth = new Date().toISOString().slice(0, 7);
     const monthlyExpenses = expenses.filter(e => e.date.startsWith(currentMonth));
@@ -41,24 +38,6 @@ const Dashboard: React.FC<DashboardProps> = ({ vehicles, expenses, revenues }) =
   }, [expenses]);
 
   const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
-
-  useEffect(() => {
-    const fetchAdvice = async () => {
-      const summary = {
-        totalRevenue: stats.totalRevenue,
-        totalExpense: stats.totalExpense,
-        expenseBreakdown: pieData,
-        vehicleCount: stats.totalVehicles
-      };
-      const advice = await getFinancialAdvice(summary);
-      setAiAdvice(advice);
-    };
-    if (vehicles.length > 0) {
-      fetchAdvice();
-    } else {
-      setAiAdvice("添加车辆并录入数据后，AI 将为您提供分析建议。");
-    }
-  }, [stats]);
 
   return (
     <div className="space-y-6">
@@ -110,14 +89,14 @@ const Dashboard: React.FC<DashboardProps> = ({ vehicles, expenses, revenues }) =
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Expenditure Breakdown */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+      <div className="grid grid-cols-1 gap-6">
+        {/* Expenditure Breakdown - Now full width since AI card is removed */}
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
           <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
             <i className="fas fa-chart-bar text-blue-500"></i>
             本月支出分布
           </h3>
-          <div className="h-80 w-full">
+          <div className="h-96 w-full">
             {pieData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={pieData}>
@@ -141,20 +120,6 @@ const Dashboard: React.FC<DashboardProps> = ({ vehicles, expenses, revenues }) =
               </div>
             )}
           </div>
-        </div>
-
-        {/* AI Insight Card */}
-        <div className="bg-gradient-to-br from-indigo-600 to-blue-700 p-6 rounded-2xl shadow-xl text-white">
-          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <i className="fas fa-robot"></i>
-            AI 财务分析
-          </h3>
-          <div className="bg-white/10 p-4 rounded-xl backdrop-blur-sm border border-white/10 min-h-[200px] whitespace-pre-wrap text-sm leading-relaxed">
-            {aiAdvice}
-          </div>
-          <p className="text-[10px] text-indigo-200 mt-4 text-center">
-            * 建议由 Gemini 3 Flash 生成，仅供参考
-          </p>
         </div>
       </div>
     </div>
